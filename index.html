@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3B2A6B">
+<meta name="description" content="Prism Sync — ترقية آمنة وذكية لملفات Skill Prism إلى أحدث إصدار دون إعادة إدخال البيانات. يعمل على جهازك بالكامل.">
+<title>Prism Sync · ترقية آمنة لملفات Skill Prism</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/img/icon-192.png">
+<link rel="stylesheet" href="app.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<header class="top">
+  <a class="brand" href="./" aria-label="Prism Sync — الصفحة الرئيسية"><img src="assets/img/prism.svg" alt="" width="54" height="34"><span><b>Prism Sync</b><small>Safe &amp; Intelligent Upgrade</small></span></a>
+  <div class="top-actions">
+    <span class="pill privacy" title="لا يغادر ملفك جهازك">🔒 يعمل على جهازك فقط</span>
+    <button class="ghost" id="btnInstall" hidden>⤓ ثبّت التطبيق</button>
+  </div>
+</header>
+
+<main id="app">
+  <section class="hero">
+    <h1>ترقية ملفك إلى <span class="spectrum">SP-IMPACT 1.5.1</span> — دون إعادة إدخال</h1>
+    <p>اختر ملف Skill Prism القديم، وسينقل Prism Sync أسماء طلابك ودرجاتك وإعداداتك وسجلات المتابعة إلى أحدث إصدار، ثم يتحقق من كل خلية قبل أن يسلّمك ملفًا جديدًا. ملفك الأصلي لا يُعدَّل أبدًا.</p>
+    <div id="fromBanner" class="banner" hidden></div>
+    <div id="updBanner" class="banner info" hidden></div>
+  </section>
+
+  <ol class="stepper" id="stepper" aria-label="مراحل الترقية">
+    <li data-step="1"><i></i><span>اختر الملف</span></li>
+    <li data-step="2"><i></i><span>التعرّف على الإصدار</span></li>
+    <li data-step="3"><i></i><span>فحص البيانات والتوافق</span></li>
+    <li data-step="4"><i></i><span>الترقية الآمنة</span></li>
+    <li data-step="5"><i></i><span>التحقق والتنزيل</span></li>
+  </ol>
+
+  <div class="grid">
+    <section class="card main" id="stage">
+      <!-- step 1 -->
+      <div class="pane" id="pane-pick">
+        <label class="drop" id="drop" tabindex="0">
+          <input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+          <img src="assets/img/crystal-file.svg" alt="" width="84" height="84">
+          <b>اسحب ملف Skill Prism هنا أو اضغط للاختيار</b>
+          <small>xlsx · Intelligence · Final · Signature · كل إصدارات Impact</small>
+        </label>
+        <div class="newcopy"><button class="ghost" id="btnNewCopy">＋ نسخة عمل جديدة فارغة (SP-IMPACT 1.5.1)</button>
+          <p class="small muted">لمعلم جديد أو مدرسة أو عام دراسي جديد: ملف فارغ بمفتاح ملف عمل خاص به يُنشأ عشوائيًا على هذا الجهاز. لا تستخدم نسخة واحدة لأكثر من معلم.</p><p id="newCopyMsg" class="small" hidden></p></div>
+        <p class="hint">لا يُرفع الملف إلى أي مكان: القراءة والترحيل والتحقق تحدث داخل هذا المتصفح، ويمكن استخدام التطبيق دون إنترنت بعد فتحه أول مرة.</p>
+      </div>
+      <!-- steps 2–3 -->
+      <div class="pane" id="pane-scan" hidden>
+        <div class="busy" id="busy"><span class="spinner"></span><b id="busyText">جارٍ قراءة الملف…</b><small id="busySub"></small></div>
+        <div id="scanOut" hidden>
+          <div class="version-card" id="versionCard"></div>
+          <div id="blockers"></div>
+          <div class="stats" id="stats"></div>
+          <details class="finds" id="findsWrap" open><summary id="findsTitle">نتائج فحص التوافق</summary><div id="finds"></div></details>
+          <fieldset class="boost" id="boostWrap" hidden>
+            <legend>✦ Prism Boost في الملف الجديد</legend>
+            <p id="boostWhy" class="small"></p>
+            <label><input type="radio" name="boost" value="off" checked> <span><b>إبقاؤه غير مفعّل</b> — كما في ملفك الحالي (الخيار الآمن)</span></label>
+            <label><input type="radio" name="boost" value="on"> <span><b>تفعيله الآن</b> — تظهر روابط جلسات Prism Boost للطلاب في الملف الجديد</span></label>
+          </fieldset>
+          <fieldset class="boost" id="keyWrap" hidden>
+            <legend>🔑 مفتاح ملف العمل</legend>
+            <p id="keyWhy" class="small"></p>
+            <label><input type="radio" name="fkey" value="mine"> <span><b>هذا ملفي نفسه</b> — يبقى المفتاح؛ تبقى روابط المتابعة التي أرسلتها صالحة (للنسخة الاحتياطية أو بعد تعديل اسم المدرسة/المادة)</span></label>
+            <label><input type="radio" name="fkey" value="fork"> <span><b>نسخة عمل مستقلة لمعلم أو مدرسة أخرى</b> — مفتاح جديد؛ نتائج روابط الملف الأصلي لن تُحتسب في هذه النسخة</span></label>
+          </fieldset>
+          <fieldset class="boost" id="legacyWrap" hidden>
+            <legend>✎ نتائج المتابعة السابقة (روابط دون مفتاح)</legend>
+            <p id="legacyWhy" class="small"></p>
+            <label><input type="radio" name="legacy" value="approve" checked> <span><b>اعتمادها كما احتُسبت</b> — تبقى المستويات كما هي في ملفك الحالي (موصى به)</span></label>
+            <label><input type="radio" name="legacy" value="pending"> <span><b>تركها للاعتماد اليدوي</b> — لا تُحتسب حتى تراجع كل رسالة في «مراجعة المعلم»</span></label>
+          </fieldset>
+          <label class="ack" id="ackWrap" hidden><input type="checkbox" id="ack"> <span>اطّلعت على العناصر التي لن تُنقل أعلاه، وأفهم أنها تبقى محفوظة في ملفي الأصلي ونسخته الاحتياطية.</span></label>
+          <div class="actions">
+            <button class="primary" id="btnRun">✦ ابدأ الترقية الآمنة</button>
+            <button class="ghost" id="btnBackup">⤓ نزّل نسخة احتياطية من الأصل</button>
+            <button class="link" id="btnRestart">اختر ملفًا آخر</button>
+          </div>
+        </div>
+      </div>
+      <!-- steps 4–5 -->
+      <div class="pane" id="pane-done" hidden>
+        <div id="doneHead"></div>
+        <ul class="checks" id="checks"></ul>
+        <div class="actions" id="doneActions">
+          <button class="primary" id="btnDownload">⤓ نزّل الملف المُرقّى</button>
+          <button class="ghost" id="btnReport">⤓ تقرير الترقية</button>
+          <button class="ghost" id="btnBackup2">⤓ النسخة الاحتياطية</button>
+          <button class="link" id="btnRestart2">ترقية ملف آخر</button>
+        </div>
+        <div class="next" id="nextSteps"></div>
+      </div>
+    </section>
+
+    <aside class="card shield" aria-label="Prism Shield">
+      <h2><img src="assets/img/shield.svg" alt="" width="26" height="26"> Prism Shield</h2>
+      <ol class="shield-list" id="shield">
+        <li data-s="check"><b>Version Check</b><span>التعرّف على الإصدار وبنية الملف</span></li>
+        <li data-s="backup"><b>Backup</b><span>الأصل لا يُمس + بصمة SHA-256</span></li>
+        <li data-s="map"><b>Data Mapping</b><span>خريطة نقل دقيقة لكل خلية</span></li>
+        <li data-s="verify"><b>Integrity Check</b><span>مقارنة كل طالب وكل حقل</span></li>
+        <li data-s="release"><b>Safe Release</b><span>التنزيل فقط بعد نجاح كل الفحوص</span></li>
+      </ol>
+      <div class="offline">
+        <h3>التحديثات</h3>
+        <p id="updState" class="muted">الإصدار المثبّت: …</p>
+        <div class="actions small">
+          <button class="ghost" id="btnCheckUpd">↻ تحقّق من التحديث</button>
+          <label class="ghost as-btn">📦 حزمة تحديث دون إنترنت<input type="file" id="pkg" accept=".prismpkg" hidden></label>
+        </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<footer class="foot">Prism Sync · Powered by Skill Prism | Step Up Omni · لا حسابات · لا خوادم · لا رفع للملفات</footer>
+</body>
+</html>

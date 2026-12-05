@@ -1,0 +1,40 @@
+// Prism Sync · self-contained Arabic report (HTML) for the teacher. Counts only — no student names.
+import { CAT_AR } from "./maps.js";
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const LBL = { students: "الطلاب", marks: "الدرجات المرصودة", absent: "حالات الغياب (غ)", zeros: "الأصفار", blanksInRoster: "خانات درجات فارغة", followUps: "مستويات المتابعة", codes: "رموز المتابعة",
+  inbox: "رسائل نتائج Prism Boost", reviews: "مراجعات المعلم", reassess: "سجلات إعادة التقييم", teachers: "إسنادات المعلمين", sections: "الشعب" };
+const CHK = { zip: "سلامة الحزمة", sheets: "الصفحات", names: "الأسماء المعرّفة", calc: "إعادة الحساب", parts: "التصميم والرسوم والتحققات", fresh: "حساب جديد كامل", formulas: "المعادلات",
+  untouched: "عدم المساس بغير البيانات", data: "خلايا البيانات", summary: "ملخص البيانات", students: "مقارنة كل طالب وكل حقل", filekey: "مفتاح ملف العمل" };
+export function reportHtml(r, { fileName = "", outName = "", when = new Date() } = {}) {
+  const v = r.verify || {}; const s = v.srcSummary || r.preview || {}, o = v.outSummary || {};
+  const rows = Object.keys(LBL).map((k) => `<tr><td>${LBL[k]}</td><td>${esc(s[k] ?? "—")}</td><td>${esc(o[k] ?? "—")}</td><td>${o[k] === undefined ? "" : String(s[k]) === String(o[k]) ? "✓" : "✗"}</td></tr>`).join("");
+  const cats = Object.entries(r.planByCategory || {}).map(([k, n]) => `<li>${esc(CAT_AR[k] || (k === "note" ? "ملاحظات المعلم" : k))}: ${n} خلية</li>`).join("");
+  const list = (arr, f) => (arr && arr.length ? "<ul>" + arr.map((x) => "<li>" + esc(f(x)) + "</li>").join("") + "</ul>" : "<p class=muted>لا يوجد.</p>");
+  const carried = (r.customizations || []).filter((c) => c.carried === true), FMT = ["format", "layout", "cf", "dv"], fmt = (r.customizations || []).filter((c) => FMT.includes(c.kind)), notCarried = (r.customizations || []).filter((c) => c.carried !== true && !FMT.includes(c.kind));
+  const status = r.ok ? `<div class="ok">✓ نجحت الترقية وتحقق Prism Shield من سلامة الملف الناتج</div>` : `<div class="bad">✗ لم يُنشأ ملف — ${esc((r.blockers || []).map((b) => b.msg).join(" | ") || "بانتظار تأكيد المعلم")}</div>`;
+  return `<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>تقرير Prism Sync</title>
+<style>body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif;background:#f6f7fb;color:#1d2340;margin:0;padding:24px;line-height:1.7}main{max-width:900px;margin:auto;background:#fff;border-radius:16px;padding:28px;box-shadow:0 4px 24px #0001}
+h1{margin:0 0 4px;font-size:24px}h2{font-size:18px;margin-top:28px;border-bottom:2px solid #e6e8f3;padding-bottom:6px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #e3e6f0;padding:6px 10px;text-align:right}th{background:#f1f3fa}
+.ok{background:#e9f8ef;color:#11643a;padding:12px 16px;border-radius:10px;font-weight:600}.bad{background:#fdecec;color:#8a1c1c;padding:12px 16px;border-radius:10px;font-weight:600}.muted{color:#6b7192}code{direction:ltr;unicode-bidi:embed;font-size:12px;word-break:break-all}
+.pass{color:#11643a}.fail{color:#a01515}@media print{body{background:#fff;padding:0}main{box-shadow:none}}</style></head><body><main>
+<h1>تقرير Prism Sync — ترقية آمنة</h1><div class=muted>${esc(when.toLocaleString("ar-SA-u-nu-latn"))} · محرك ${esc(r.engine)}</div>${status}
+<h2>الملفات</h2><table><tr><th>البند</th><th>القيمة</th></tr>
+<tr><td>الملف الأصلي (لم يُعدَّل)</td><td>${esc(fileName)}</td></tr><tr><td>الإصدار المكتشف</td><td>${esc(r.source?.versionName || "غير معروف")} — تطابق البنية ${r.source?.match != null ? Math.round(r.source.match * 1000) / 10 + "%" : "—"}</td></tr>
+<tr><td>الإصدار الجديد</td><td>${esc(r.targetLabel)}</td></tr><tr><td>بصمة الأصل SHA-256</td><td><code>${esc(r.source?.sha256)}</code></td></tr>
+${r.output ? `<tr><td>الملف الجديد</td><td>${esc(outName)}</td></tr><tr><td>بصمة الملف الجديد SHA-256</td><td><code>${esc(r.output.sha256)}</code></td></tr>` : ""}</table>
+<h2>ما نُقل</h2><ul>${cats}</ul>
+<h2>مقارنة البيانات قبل وبعد</h2><table><tr><th>البند</th><th>الأصل</th><th>الجديد</th><th></th></tr>${rows}</table>
+${v.perStudent ? `<p>مقارنة فردية: ${v.perStudent.ok} طالبًا × ${v.perStudent.fields} حقلًا (الاسم، الشعبة، الدرجات الست، مستويا المتابعة، الرمز، إعداد المتابعة) — اختلافات: ${v.perStudent.bad.length}.</p>` : ""}
+<h2>فحوص Prism Shield</h2>${v.checks ? "<table>" + v.checks.map((c) => `<tr><td class="${c.ok ? "pass" : "fail"}">${c.ok ? "✓" : "✗"} ${esc(CHK[c.id] || c.id)}</td><td>${esc(c.detail)}</td></tr>`).join("") + "</table>" : "<p class=muted>لم تُنفَّذ.</p>"}
+<h2>حالة Prism Boost</h2>${r.boost ? `<p>${esc(r.boost.choice === "on" ? "مفعّل" : "غير مفعّل")} في الملف الجديد — ${esc(r.boost.source === "مفعّل" ? "كان مفعّلًا في ملفك وبقي كذلك." : r.boost.chosenBy === "teacher" && r.boost.choice === "on" ? "فعّله المعلم باختيار صريح أثناء الترقية (كان «" + (r.boost.source || "غير موجود في إصدار الملف") + "»)." : "بقي كما كان («" + (r.boost.source || "غير موجود في إصدار الملف") + "»)؛ لم يُفعَّل لأن المعلم لم يختر ذلك.")}</p>` : "<p class=muted>—</p>"}
+<h2>مفتاح ملف العمل (عزل نتائج المتابعة)</h2>${r.fileKey ? `<table><tr><td>المفتاح في الملف الجديد</td><td><code>${esc(r.fileKey.key || "—")}</code> — ${esc(r.fileKey.mode === "keep" ? "بقي كما هو" : "جديد")}</td></tr><tr><td>السبب</td><td>${esc(r.fileKey.reason || "")}</td></tr>${r.fileKey.sourceKey ? `<tr><td>المفتاح في ملفك الأصلي</td><td><code>${esc(r.fileKey.sourceKey)}</code></td></tr>` : ""}<tr><td>بصمة هوية الملف (المدرسة والمادة)</td><td>${esc(r.fileKey.printNow || "غير مسجلة (اسم المدرسة والمادة فارغان)")}${r.fileKey.mismatch ? " — كانت " + esc(r.fileKey.printSaved) + " (تغيّر اسم المدرسة أو المادة؛ اختار المعلم: " + esc(r.fileKey.choice === "fork" ? "نسخة عمل مستقلة بمفتاح جديد" : "ملفي نفسه") + ")" : ""}</td></tr></table>
+<p class=muted>المفتاح ستة رموز تُضاف إلى كل رابط متابعة وتعود داخل رسالة الطالب؛ تُحتسب النتيجة فقط في الملف الذي أصدر الرابط، وتُرفض نتائج ملفات المعلمين الآخرين. المفتاح ليس سرًا ولا يثبت هوية الطالب ولا يمنع التزوير. النسخة الاحتياطية من ملفك تحمل المفتاح نفسه عمدًا؛ أما نسخة لمعلم أو مدرسة أخرى فتحتاج مفتاحًا جديدًا («نسخة عمل مستقلة» في Prism Sync).</p>` : "<p class=muted>—</p>"}
+<h2>نتائج المتابعة السابقة (روابط دون مفتاح)</h2>${r.legacy ? (r.legacy.count ? `<p>${r.legacy.count} رسالة سابقة دون مراجعة معلم — ${esc(r.legacy.choice === "approve" ? "اعتُمدت كما احتُسبت في الإصدار السابق («✓ معتمدة سابقًا (ترحيل)» في «مراجعة المعلم»)؛ تبقى كل المستويات كما كانت." : "تُركت للاعتماد اليدوي باختيار المعلم: تظهر «✎ تحتاج اعتمادك» ولا تُحتسب حتى تعتمدها.")}</p>` : "<p class=muted>لا توجد رسائل سابقة تحتاج قرارًا.</p>") + "<p class=muted>أي رسالة جديدة من رابط قديم دون مفتاح تظهر «✎ تحتاج اعتمادك» ولا تغيّر المستوى حتى تتحقق منها وتعتمدها.</p>" : "<p class=muted>الملف بإصدار 1.5 أصلًا: لم تتغير حالة أي رسالة.</p>"}
+<h2>قيم افتراضية حُدّثت</h2>${list(r.defaultsUpdated, (d) => d.cell + ": " + d.note)}
+<h2>تخصيصات المعلم التي نُقلت</h2>${list(carried, (c) => c.msg)}
+<h2>ما لم يُنقل (يبقى محفوظًا في نسختك الأصلية)</h2>${list([...notCarried, ...(r.lost || [])], (c) => c.msg)}
+<h2>تنسيقات يدوية لم تُنقل (${fmt.length})</h2>${fmt.length ? "<p class=muted>يأخذ الملف الجديد تنسيق القالب المعتمد (الألوان، الخطوط، تنسيق الأرقام، الحدود، عرض الأعمدة، الصفوف والأعمدة المخفية، الدمج، التنسيق الشرطي، القوائم المنسدلة). تنسيقاتك باقية في الملف الأصلي والنسخة الاحتياطية.</p>" : ""}${list(fmt, (c) => c.msg)}
+<h2>ملاحظات</h2>${list([...(r.notes || []), ...(r.warnings || [])], (n) => n.msg)}
+<h2>بعد التنزيل</h2><ol><li>افتح الملف الجديد في Microsoft Excel، واضغط «تمكين التحرير» إن ظهر شريط العرض المحمي — يعيد Excel حساب كل النتائج من بياناتك.</li><li>راجع صفحة Prism Info ثم صفحات الرصد.</li><li>احتفظ بالملف الأصلي ونسخته الاحتياطية حتى تتأكد من كل شيء.</li></ol>
+<p class=muted>عولجت الملفات بالكامل على جهازك؛ لم يُرسل أي ملف أو بيانات إلى أي خادم. · Prism Sync · Skill Prism by Step Up Omni</p></main></body></html>`;
+}

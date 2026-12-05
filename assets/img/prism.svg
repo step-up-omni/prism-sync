@@ -1,0 +1,23 @@
+<svg viewBox="0 0 240 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Prism Boost">
+  <defs>
+    <linearGradient id="pbf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".96"/><stop offset=".5" stop-color="#F3E3F0" stop-opacity=".82"/><stop offset="1" stop-color="#C9A6D6" stop-opacity=".78"/></linearGradient>
+    <linearGradient id="pbs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D8E6FF" stop-opacity=".9"/><stop offset="1" stop-color="#8C6AB0" stop-opacity=".75"/></linearGradient>
+    <linearGradient id="pbr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset=".35" stop-color="#F7C6DC" stop-opacity=".9"/><stop offset=".7" stop-color="#A9C6FF" stop-opacity=".9"/><stop offset="1" stop-color="#FFE3A3" stop-opacity=".9"/></linearGradient>
+    <linearGradient id="pbb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+    <radialGradient id="pbh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5A0C29" stop-opacity=".28"/><stop offset="1" stop-color="#5A0C29" stop-opacity="0"/></radialGradient>
+  </defs>
+  <ellipse cx="112" cy="138" rx="58" ry="7" fill="url(#pbh)"/>
+  <path d="M4 70 L92 66" stroke="#E0A21B" stroke-opacity=".35" stroke-width="9" stroke-linecap="round"/>
+  <path d="M4 70 L92 66" stroke="url(#pbb)" stroke-width="4.5" stroke-linecap="round"/>
+  <g class="bands"><path class="band on" style="--i:0" d="M146 74 L236 20 L236 41 L146 76Z" fill="#8E1E4A"/><path class="band on" style="--i:1" d="M146 76 L236 42 L236 63 L146 78Z" fill="#1F5FD1"/><path class="band on" style="--i:2" d="M146 78 L236 64 L236 85 L146 80Z" fill="#0E8C8C"/><path class="band on" style="--i:3" d="M146 80 L236 86 L236 107 L146 82Z" fill="#7B3FE4"/><path class="band on" style="--i:4" d="M146 82 L236 108 L236 129 L146 84Z" fill="#E0A21B"/></g>
+  <g class="glass">
+    <path d="M66 130 L104 14 L146 130 Z" fill="none" stroke="#5A0C29" stroke-opacity=".28" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M104 14 L146 130 L166 118 L124 6 Z" fill="url(#pbs)" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M66 130 L104 14 L146 130 Z" fill="url(#pbf)" stroke="#FFFFFF" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M88 66 L128 74 L112 90 Z" fill="url(#pbr)" opacity=".95"/>
+    <path d="M66 130 L146 130 L166 118 L86 118" fill="#FFFFFF" fill-opacity=".45"/>
+    <path d="M88 58 L99 26" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+    <path d="M130 30 L152 98" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>
+    <circle cx="104" cy="15" r="2.6" fill="#FFFFFF"/>
+  </g>
+</svg>

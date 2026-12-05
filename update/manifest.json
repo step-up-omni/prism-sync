@@ -1,0 +1,7 @@
+{
+  "app": "prism-sync",
+  "appVersion": "1.2.0",
+  "latest": { "id": "impact-1.5.1", "label": "SP-IMPACT 1.5.1", "released": "2026-12-05", "seq": 3 },
+  "supportedSources": ["intel-2", "final", "signature", "impact-1.1", "impact-1.2", "impact-1.3", "impact-1.4", "impact-1.5", "impact-1.5.1"],
+  "offlinePackage": null
+}
